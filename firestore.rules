@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────
+// Data-isolation is enforced HERE, in the database, not in app code.
+// A bug in the app can never leak one agent's data to another because these
+// rules run on Google's servers on every read/write.
+// ─────────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: the request is from a signed-in agent acting on their OWN silo.
+    // request.auth.uid comes from a Firebase-verified ID token — the client
+    // cannot forge it.
+    function isOwner(agentId) {
+      return request.auth != null && request.auth.uid == agentId;
+    }
+
+    // The agent's own profile document at /agents/{uid}.
+    match /agents/{agentId} {
+      allow read, write: if isOwner(agentId);
+
+      // Everything nested under the agent — clients, properties, interests,
+      // visits, stops, and any future subcollection. The {document=**}
+      // recursive wildcard means new collections are covered automatically
+      // and are private-by-default.
+      match /{document=**} {
+        allow read, write: if isOwner(agentId);
+      }
+    }
+
+    // usage_log is written ONLY by the server (Netlify function via the
+    // Firebase Admin SDK, which bypasses these rules). No agent — signed in
+    // or not — can read or write it. The operator reads it in the Firebase
+    // console. This keeps token-spend data out of client hands.
+    match /usage_log/{entryId} {
+      allow read, write: if false;
+    }
+
+    // Explicit deny-all for anything not matched above. (Firestore already
+    // denies by default; this documents the intent.)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

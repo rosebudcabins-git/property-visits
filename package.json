@@ -1,0 +1,28 @@
+{
+  "name": "realtor-tour-manager",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Property-tour manager for real estate agents (Phase 1 foundation + vertical slice).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "netlify:dev": "npx --yes netlify-cli dev",
+    "selftest": "node scripts/selftest.mjs",
+    "test:rules": "npx --yes firebase-tools emulators:exec --only firestore \"node scripts/rules.test.mjs\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.109.0",
+    "firebase": "^12.15.0",
+    "firebase-admin": "^13.10.0",
+    "mapbox-gl": "^3.25.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^6.4.3"
+  }
+}

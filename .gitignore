@@ -1,0 +1,24 @@
+node_modules
+dist
+.netlify
+
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+serviceAccount*.json
+*serviceaccount*.json
+# Firebase Admin service-account key files (any name Firebase generates)
+*firebase-adminsdk*
+*-adminsdk-*.json
+
+# Logs / debug
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.DS_Store
+
+# Editor lock / temp files
+~$*
+*~
